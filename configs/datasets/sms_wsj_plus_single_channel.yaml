@@ -1,0 +1,18 @@
+data:
+  class_path: data_loaders.sms_wsj_plus_single_channel.SmsWsjPlusSingleDataModule
+  init_args:
+    sms_wsj_dir: /home/dongb/dataset/wsj/sms_wsj
+    rir_dir: /home/dongb/dataset/wsj/SMS_WSJ_SE_rirs_c1s2n0/
+    noise_dir: /mnt/share/Downloads/DNS/datasets_fullband/datasets_fullband/noise_fullband/
+    target: direct_path
+    datasets: ["train_si284", "cv_dev93", "test_eval92", "test_eval92"]
+    audio_time_len: [4.0, 4.0, 4.0, null]
+    ovlp: end
+    speech_overlap_ratio: [0.1, 0.5]
+    sir: [-5, 5]
+    snr: [0, 20]
+    num_spk: 2
+    noise_type: ["real"]
+    batch_size: [6, 12]
+    seeds: [2, 2, 3, 3]
+    num_workers: 10 

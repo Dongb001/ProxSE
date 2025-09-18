@@ -1,0 +1,60 @@
+seed_everything: 2
+trainer:
+  gradient_clip_val: 1 # 降低
+  gradient_clip_algorithm: norm
+  devices: [0]
+  accelerator: gpu
+  strategy: auto
+  sync_batchnorm: false
+  precision: bf16-mixed
+  max_epochs: 50
+  detect_anomaly: True
+  # limit_train_batches: 0.5
+  # limit_val_batches: 0.5
+
+model:
+  arch:
+    class_path: models.arch.ournet_distance_logist.SpatialNet
+    init_args:
+      dim_input: 2
+      dim_output: 2
+      num_layers: 8 # 12 for large
+      encoder_kernel_size: 5
+      dim_hidden: 96 # 192 for large
+      dim_ffn: 192 # 384 for large
+      num_heads: 4
+      dropout: [0, 0, 0]
+      kernel_size: [5, 3]
+      conv_groups: [2, 2]
+      norms: ["LN", "LN", "GN", "LN", "LN", "LN"]
+      dim_squeeze: 8 # 16 for large
+      num_freqs: 129
+      full_share: 0
+  channels: [0]
+  ref_channel: 0
+  stft:
+    class_path: models.io.stft.STFT
+    init_args:
+      n_fft: 256
+      n_hop: 128
+  loss:
+    class_path: models.io.loss.Loss
+    init_args:
+      loss_func: models.io.loss.neg_si_sdr
+      pit: True
+  norm:
+    class_path: models.io.norm.Norm
+    init_args:
+      mode: frequency
+
+      
+  optimizer: [Adam, { lr: 0.0005, gate_lr: 0.00005 }]
+ # lr_scheduler: [ReduceLROnPlateau, {factor: 0.8, patience: 3, mode: 'min', min_lr: 1e-6}]
+  lr_scheduler: [ReduceLROnPlateau, { factor: 0.8, patience: 0, mode: 'max', min_lr: 1e-6, verbose: true }]
+
+
+  # lr_scheduler: [ExponentialLR, { gamma: 0.99 }]
+  exp_name: exp
+  metrics: [SDR, SI_SDR, NB_PESQ, WB_PESQ, eSTOI]
+  val_metric: loss
+  compile: True
